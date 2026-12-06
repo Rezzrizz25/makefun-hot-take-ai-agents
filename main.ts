@@ -9,7 +9,7 @@
 //   -> names the practice (code review), makes a specific falsifiable claim (writer = approver),
 //      and lands the accountability punch: the human keeps the blame while the agent keeps the pen.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "AI coding agents didn't kill code review, they killed the reviewer, and now the agent that writes the bug also approves the fix while the human takes the blame.";
@@ -26,4 +26,12 @@ if (LINE.trim().length === 0) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 // No trailing newline: the line itself is the entry, exactly 160 characters.
-writeFileSync(`${outDir}/entry.txt`, LINE, "utf8");
+const outPath = `${outDir}/entry.txt`;
+writeFileSync(outPath, LINE, "utf8");
+// Read-back self-check: the file on disk must be byte-identical to the line,
+// so a partial write or an encoding surprise fails loudly instead of
+// silently submitting a corrupted entry.
+const written = readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt read-back mismatch: file does not equal the line");
+}
